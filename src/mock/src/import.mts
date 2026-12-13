@@ -1,7 +1,10 @@
 import { MessageChannel } from 'node:worker_threads'
 import { MockService } from './mock-service.js'
 import { registerHooks } from '@tapjs/core'
-import { register } from 'node:module'
+// namespace import, because Module.register() is being removed from node
+// (nodejs/node#67090, in nightlies as of v28.0.0-nightly20261212a8b5a64b24)
+// and a missing named export is a SyntaxError.
+import * as Module from 'node:module'
 
 if (registerHooks) {
   // instantiate MockService, and create load/resolve sync hooks that
@@ -41,7 +44,7 @@ if (registerHooks) {
 } else {
   const { port1, port2 } = new MessageChannel()
   MockService.listen(port1)
-  register(String(new URL('./loader.mjs', import.meta.url)), {
+  Module.register(String(new URL('./loader.mjs', import.meta.url)), {
     parentURL: import.meta.url,
     data: { port: port2 },
     transferList: [port2],
