@@ -148,9 +148,7 @@ export const registerSyncHooks = () => {
     if (conditions.includes('require') && !conditions.includes('import')) {
       return nextLoad(url, context)
     }
-    // newer node reports 'module-typescript' and 'commonjs-typescript'
-    const hint = context.format?.replace(/-typescript$/, '')
-    const fmt = hint ?? getFormat(url, context).format
+    const fmt = context.format ?? getFormat(url, context).format
     // node's loader plus ts-node's require hook compile commonjs
     if (fmt === 'builtin' || fmt === 'commonjs') {
       return nextLoad(url, { ...context, format: fmt })
@@ -163,14 +161,21 @@ export const registerSyncHooks = () => {
     }
     if (!isFileOrNodeStyle(url)) return { format: fmt, source }
     const path = fileURLToPath(url)
-    return {
-      format: fmt,
-      source:
-        service.ignored(path) ? source : (
-          service.compile(String(source), path)
-        ),
-      shortCircuit: true,
+    let compiled = String(source)
+    if (!service.ignored(path)) {
+      try {
+        compiled = service.compile(compiled, path)
+      } catch (er) {
+        // same as the original hooks: a plain Error, without ts-node's
+        // own stack frames, but with the diagnostic codes
+        const tsErr = er as Error & { diagnosticCodes?: number[] }
+        const err = new Error(tsErr.message.trimEnd())
+        Object.assign(err, { diagnosticCodes: tsErr.diagnosticCodes })
+        Error.captureStackTrace(err, loadHook)
+        throw err
+      }
     }
+    return { format: fmt, source: compiled, shortCircuit: true }
   }
 
   registerHooks({ resolve: resolveHook, load: loadHook })
