@@ -28,9 +28,17 @@ t.equal(await load(() => {}), 0, 'with register: ts-node import script')
 t.equal(await load(undefined), 1, 'no register: synchronous hooks')
 
 process.env.TAP_TYPE_STRIP_ONLY = '1'
-await t.mockImport('../dist/esm/import.mjs', {
-  'node:module': t.createMock(Module, { register: undefined }),
-  '../dist/esm/sync-hooks.mjs': {
-    registerSyncHooks: () => t.fail('type stripping only: no hooks'),
-  },
-})
+for (const register of [() => {}, undefined]) {
+  await t.mockImport('../dist/esm/import.mjs', {
+    'node:module': t.createMock(Module, { register }),
+    '@isaacs/ts-node-temp-fork-for-pr-2009/import': {
+      get default() {
+        t.fail('type stripping only: no ts-node')
+        return {}
+      },
+    },
+    '../dist/esm/sync-hooks.mjs': {
+      registerSyncHooks: () => t.fail('type stripping only: no hooks'),
+    },
+  })
+}
