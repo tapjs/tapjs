@@ -98,6 +98,32 @@ t.test('all imports, no loader', async t => {
   ])
 })
 
+t.test('registerHooks without register (no --loader)', async t => {
+  const noRegister = {
+    module: { register: undefined, registerHooks: () => {} },
+  }
+  t.test('all plugins have an import script', async t => {
+    const { testArgv } = await t.mockImport<
+      typeof import('../dist/esm/test-argv.js')
+    >('../dist/esm/test-argv.js', { ...mocksAllImport, ...noRegister })
+    t.strictSame(testArgv({ get: () => [] } as unknown as LoadedConfig), [
+      '--import=file://path/to/blah/import',
+      '--import=file://path/to/has-import/import',
+      '--enable-source-maps',
+      '--import=file://path/to/@tapjs/processinfo/import',
+    ])
+  })
+  t.test('a loader-only plugin is an error', async t => {
+    await t.rejects(
+      t.mockImport('../dist/esm/test-argv.js', {
+        ...mocks,
+        ...noRegister,
+      }),
+      { message: /does not support --loader[^]*no-import\/loader/ },
+    )
+  })
+})
+
 t.test('no import support, only loader', async t => {
   const { testArgv } = await t.mockImport<
     typeof import('../dist/esm/test-argv.js')

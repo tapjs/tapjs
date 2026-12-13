@@ -74,7 +74,6 @@ const npmFg = (
 // suppress all non-essential npm output
 const quiet: string[] = [
   '--silent',
-  '--log-level=silent',
   '--no-audit',
   '--loglevel=error',
   '--no-progress',
