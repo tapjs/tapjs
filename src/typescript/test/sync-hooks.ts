@@ -35,6 +35,26 @@ enum E { A = 'c' }
 console.log('cts', E.A, typeof require)`,
   'type-error.ts': `const n: number = 'not a number'
 console.log(n)`,
+  // a package with no "type" field, the usual layout for commonjs
+  notype: {
+    'package.json': '{}',
+    'tsconfig.json': JSON.stringify({
+      compilerOptions: {
+        module: 'commonjs',
+        target: 'es2022',
+        strict: true,
+      },
+    }),
+    // require() of a file with an extension node does not know
+    'req-unknown-ext.js': `console.log('lib', require('./bin/lib.foo'))`,
+    bin: { 'lib.foo': `module.exports = 'unknown ext'` },
+    // require() of a .ts file
+    'req-ts.js': `console.log('ts', require('./b.ts').b)`,
+    'b.ts': `export const b: string = 'from b.ts'`,
+    // require() of esm syntax in a .js file
+    'req-esm.js': `console.log('esm', require('./esm.js').x)`,
+    'esm.js': `export const x = 'esm syntax'`,
+  },
   cjs: {
     'package.json': JSON.stringify({ type: 'commonjs' }),
     'tsconfig.json': JSON.stringify({
@@ -89,6 +109,35 @@ t.test('without module.register()', async t => {
     t.equal(r.status, 0, r.stderr)
     t.match(r.stdout, 'cjs from b')
   })
+  // require() calls are left to ts-node's own require hook
+  const notype = resolve(dir, 'notype')
+  t.test('require() of an unknown extension', async t => {
+    const r = run('req-unknown-ext.js', {}, notype)
+    t.equal(r.status, 0, r.stderr)
+    t.match(r.stdout, 'lib unknown ext')
+  })
+  t.test(
+    'require() of .ts, compiled once, even when typechecking',
+    async t => {
+      for (const TS_NODE_TRANSPILE_ONLY of ['1', '0']) {
+        const r = run('req-ts.js', { TS_NODE_TRANSPILE_ONLY }, notype)
+        t.equal(r.status, 0, r.stderr)
+        t.match(r.stdout, 'ts from b.ts')
+      }
+    },
+  )
+  t.test(
+    'require() of esm syntax in a .js file',
+    {
+      skip:
+        parseInt(process.versions.node, 10) < 24 && 'needs require(esm)',
+    },
+    async t => {
+      const r = run('req-esm.js', {}, notype)
+      t.equal(r.status, 0, r.stderr)
+      t.match(r.stdout, 'esm esm syntax')
+    },
+  )
   t.test('type errors are caught when typechecking', async t => {
     const r = run('type-error.ts', { TS_NODE_TRANSPILE_ONLY: '0' })
     t.not(r.status, 0)

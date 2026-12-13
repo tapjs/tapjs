@@ -31,14 +31,15 @@
 //
 // Then you can pass messages to the loader thread over the ports.
 
-//@ts-ignore - not yet in @types/node
-import { register } from 'node:module'
+// A namespace import, because newer node versions have no register(),
+// and a named import of something that does not exist is a SyntaxError.
+import * as Module from 'node:module'
 
 // This is the main thread, do whatever setup needs to be done here.
 // This triggers a call to initialize() to be run in the loader thread,
 // which is defined in ./hooks.mts
-//@ts-ignore
-register(String(new URL('./loader.mjs', import.meta.url)), {
+//@ts-ignore - not yet in @types/node
+Module.register?.(String(new URL('./loader.mjs', import.meta.url)), {
   parentURL: import.meta.url,
   // to communicate with loader thread, pass MessagePort as shown
   // in the comment above.
