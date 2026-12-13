@@ -142,6 +142,12 @@ export const registerSyncHooks = () => {
   }
 
   const loadHook: Hook = (url, context, nextLoad) => {
+    // same as resolve: require() is handled by ts-node's require hook,
+    // and the async hooks this is ported from never saw it
+    const { conditions = [] } = context
+    if (conditions.includes('require') && !conditions.includes('import')) {
+      return nextLoad(url, context)
+    }
     // newer node reports 'module-typescript' and 'commonjs-typescript'
     const hint = context.format?.replace(/-typescript$/, '')
     const fmt = hint ?? getFormat(url, context).format
