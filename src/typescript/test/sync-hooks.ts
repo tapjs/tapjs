@@ -4,6 +4,10 @@ import { spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import t from 'tap'
 
+// each case spawns node and compiles TypeScript, and the type-checking
+// ones take ~10s on a busy machine; the default 30s is too tight
+t.setTimeout(120_000)
+
 const importScript = new URL('../dist/esm/import.mjs', import.meta.url)
   .href
 
@@ -82,7 +86,14 @@ const run = (file: string, env: Record<string, string> = {}, cwd = dir) =>
     {
       cwd,
       encoding: 'utf8',
-      env: { ...process.env, TS_NODE_TRANSPILE_ONLY: '1', ...env },
+      env: {
+        ...process.env,
+        // CI sets FORCE_COLOR, which would colorize the numbers that
+        // console.log prints and break the string matches below
+        FORCE_COLOR: '0',
+        TS_NODE_TRANSPILE_ONLY: '1',
+        ...env,
+      },
     },
   )
 
