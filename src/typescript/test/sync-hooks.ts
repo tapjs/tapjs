@@ -2,12 +2,10 @@
 // delete it in a preload, then load the plugin's import script.
 import { spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
 import t from 'tap'
 
-const importScript = pathToFileURL(
-  resolve(import.meta.dirname, '../dist/esm/import.mjs'),
-).href
+const importScript = new URL('../dist/esm/import.mjs', import.meta.url)
+  .href
 
 const dir = t.testdir({
   'no-register.cjs': `delete require('node:module').register`,
