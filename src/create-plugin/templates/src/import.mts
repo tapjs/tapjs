@@ -48,7 +48,6 @@ if (typeof Module.register !== 'function') {
 // This is the main thread, do whatever setup needs to be done here.
 // This triggers a call to initialize() to be run in the loader thread,
 // which is defined in ./hooks.mts
-//@ts-ignore - not yet in @types/node
 Module.register(String(new URL('./loader.mjs', import.meta.url)), {
   parentURL: import.meta.url,
   // to communicate with loader thread, pass MessagePort as shown
