@@ -35,19 +35,25 @@ export const TestSummary: FC<TestSummaryOpts> = ({
   return (
     <Box flexDirection="column">
       <Box gap={1}>
-        <TestBadge test={test} />
-        <Text>{test.name}</Text>
-        {!!fail && <Text color="red">{fail} failed</Text>}
-        {!!todo && <Text color="magenta">{todo} todo</Text>}
-        {!!skip && <Text color="cyan">{skip} skip</Text>}
-        {!!(fail || todo || skip) && <Text>of</Text>}
-        <Text bold>{total}</Text>
-        {ok && <Text color="green">OK</Text>}
-        {time !== 0 && (
-          <Text bold dimColor>
-            {ms(time)}
-          </Text>
-        )}
+        <Box flexShrink={0}>
+          <TestBadge test={test} />
+        </Box>
+        <Box>
+          <Text wrap="truncate-middle">{test.name}</Text>
+        </Box>
+        <Box flexShrink={0} gap={1}>
+          {!!fail && <Text color="red">{fail} failed</Text>}
+          {!!todo && <Text color="magenta">{todo} todo</Text>}
+          {!!skip && <Text color="cyan">{skip} skip</Text>}
+          {!!(fail || todo || skip) && <Text>of</Text>}
+          <Text bold>{total}</Text>
+          {ok && <Text color="green">OK</Text>}
+          {time !== 0 && (
+            <Text bold dimColor>
+              {ms(time)}
+            </Text>
+          )}
+        </Box>
       </Box>
       <TestResultsList test={test} details={details} />
     </Box>
