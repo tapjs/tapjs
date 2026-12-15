@@ -1,6 +1,6 @@
 {
   "name": "@tapjs/typescript",
-  "version": "3.5.13",
+  "version": "3.5.14",
   "description": "a built-in tap extension that adds typescript support",
   "tshy": {
     "main": true,
@@ -59,7 +59,7 @@
     "@isaacs/ts-node-temp-fork-for-pr-2009": "^10.9.7"
   },
   "peerDependencies": {
-    "@tapjs/core": "4.6.1"
+    "@tapjs/core": "4.6.2"
   },
   "tap": {
     "typecheck": false

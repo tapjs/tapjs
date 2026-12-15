@@ -1,6 +1,6 @@
 {
   "name": "@tapjs/run",
-  "version": "4.5.11",
+  "version": "4.5.12",
   "description": "Command-line interface for the node-tap runner",
   "tshy": {
     "dialects": [
@@ -43,14 +43,14 @@
   "license": "BlueOak-1.0.0",
   "dependencies": {
     "@isaacs/which": "^7.0.4",
-    "@tapjs/after": "3.3.13",
-    "@tapjs/before": "4.3.13",
-    "@tapjs/config": "5.6.7",
+    "@tapjs/after": "3.3.14",
+    "@tapjs/before": "4.3.14",
+    "@tapjs/config": "5.6.8",
     "@tapjs/processinfo": "^3.1.13",
-    "@tapjs/reporter": "4.5.1",
-    "@tapjs/spawn": "4.3.13",
-    "@tapjs/stdin": "4.3.13",
-    "@tapjs/test": "4.4.11",
+    "@tapjs/reporter": "4.5.2",
+    "@tapjs/spawn": "4.3.14",
+    "@tapjs/stdin": "4.3.14",
+    "@tapjs/test": "4.4.12",
     "c8": "^12.0.0",
     "chalk": "^5.6.2",
     "chokidar": "^4.0.2",
@@ -72,7 +72,7 @@
     "trivial-deferred": "^2.0.0"
   },
   "peerDependencies": {
-    "@tapjs/core": "4.6.1"
+    "@tapjs/core": "4.6.2"
   },
   "tap": {
     "typecheck": false,
