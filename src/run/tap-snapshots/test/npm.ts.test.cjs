@@ -12,7 +12,6 @@ Array [
     Array [
       "install",
       "--silent",
-      "--log-level=silent",
       "--no-audit",
       "--loglevel=error",
       "--no-progress",
@@ -61,7 +60,6 @@ Array [
     Array [
       "rm",
       "--silent",
-      "--log-level=silent",
       "--no-audit",
       "--loglevel=error",
       "--no-progress",
@@ -88,7 +86,6 @@ Array [
     Array [
       "install",
       "--silent",
-      "--log-level=silent",
       "--no-audit",
       "--loglevel=error",
       "--no-progress",
@@ -137,7 +134,6 @@ Array [
     Array [
       "rm",
       "--silent",
-      "--log-level=silent",
       "--no-audit",
       "--loglevel=error",
       "--no-progress",
