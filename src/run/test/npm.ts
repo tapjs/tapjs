@@ -258,3 +258,47 @@ t.test('uses the correct npm exe for the platform', async t => {
     })
   }
 })
+
+t.test('runs npm through cmd.exe on windows', async t => {
+  t.intercept(process, 'platform', { value: 'win32' })
+  const { npmCommand, npmBg, install } = await t.mockImport<
+    typeof import('../dist/esm/npm.js')
+  >('../dist/esm/npm.js', mockPass)
+  t.strictSame(npmCommand(['view', 'semver@>=7 <8', 'version']), [
+    'npm.cmd "view" "semver@>=7 <8" "version"',
+    [],
+    true,
+  ])
+  npmBg(['config', 'get', 'registry'], mockConfig.projectRoot)
+  t.match(passSpawn(), [
+    [
+      'npm.cmd "config" "get" "registry"',
+      [],
+      { shell: true, cwd: mockConfig.projectRoot },
+    ],
+  ])
+  await install(['a'], mockConfig)
+  const [[command, args, options]] = passFG() as unknown as [
+    [string, string[], SpawnOptions],
+  ]
+  t.match(command, /^npm\.cmd "install" ".*" "a"$/)
+  t.strictSame(args, [])
+  t.equal(options.shell, true)
+  for (const bad of ['a"b', '%PATH%', 'a\nb', 'a\rb']) {
+    t.throws(() => npmCommand([bad]), {
+      message: `cannot pass ${JSON.stringify(bad)} to npm on Windows`,
+    })
+  }
+})
+
+t.test('runs npm without a shell elsewhere', async t => {
+  t.intercept(process, 'platform', { value: 'linux' })
+  const { npmCommand } = await t.mockImport<
+    typeof import('../dist/esm/npm.js')
+  >('../dist/esm/npm.js', mockPass)
+  t.strictSame(npmCommand(['view', 'a b']), [
+    'npm',
+    ['view', 'a b'],
+    false,
+  ])
+})

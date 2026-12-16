@@ -25,17 +25,41 @@ export const npmFindCwd = async (projectRoot: string): Promise<string> => {
 export const npmExe = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
 /**
+ * Node.js refuses to spawn a .cmd file without a shell (CVE-2024-27980),
+ * so on Windows npm runs through cmd.exe as a single command line, with
+ * each argument in double quotes. An argument list together with
+ * `shell: true` would be joined without any quoting (DEP0190).
+ * The program name stays unquoted, because npm.cmd cannot find its own
+ * folder when it is called with quotes.
+ */
+const quoteWin32 = (arg: string) => {
+  if (/["%\r\n]/.test(arg)) {
+    throw new Error(`cannot pass ${JSON.stringify(arg)} to npm on Windows`)
+  }
+  return `"${arg}"`
+}
+
+// exported for testing
+export const npmCommand = (
+  args: string[],
+): [command: string, args: string[], shell: boolean] =>
+  process.platform === 'win32' ?
+    [[npmExe, ...args.map(quoteWin32)].join(' '), [], true]
+  : [npmExe, args, false]
+
+/**
  * Run an npm command in the background, returning the result
  */
 export const npmBg = (args: string[], npmCwd: string) => {
-  return spawnSync(npmExe, args, {
+  const [command, commandArgs, shell] = npmCommand(args)
+  return spawnSync(command, commandArgs, {
     env: {
       ...npmFreeEnv,
       npm_config_prefix: npmCwd,
     },
     encoding: 'utf8',
     cwd: npmCwd,
-    shell: false,
+    shell,
   })
 }
 
@@ -56,16 +80,17 @@ const npmFg = (
     | Promise<number | false | void | NodeJS.Signals | undefined>
     | undefined,
 ) => {
+  const [command, commandArgs, shell] = npmCommand(args)
   return foregroundChild(
-    npmExe,
-    args,
+    command,
+    commandArgs,
     {
       env: {
         ...npmFreeEnv,
         npm_config_prefix: npmCwd,
       },
       cwd: npmCwd,
-      shell: false,
+      shell,
     },
     cb,
   )
