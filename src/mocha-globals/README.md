@@ -25,6 +25,9 @@ TDD/BDD methods provided:
 - `beforeEach(fn)` _(alias: `setup()`)_
 - `afterEach(fn)` _(alias: `teardown()`)_
 
+`beforeEach` and `afterEach` run around tests in the current suite and
+its nested suites, not around the `describe()` blocks themselves.
+
 Other useful things that are helpful with these:
 
 ### `tt() => Test`
