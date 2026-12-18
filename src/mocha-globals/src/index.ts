@@ -14,6 +14,10 @@ let currentTest: TestBase | undefined = undefined
 // the root where BDD/TDD interface is mounted
 let rootSuite: TestBase | undefined = undefined
 
+// Both describe() and it() create tap subtests, but only the former
+// wraps a suite. Mark its options before tap runs inherited hooks.
+const suiteOptions = new WeakSet<TestBaseOpts>()
+
 /**
  * The function passed to it() block
  *
@@ -65,6 +69,7 @@ export function describe(
   const opts: TestBaseOpts = {
     at: at(describe),
   }
+  suiteOptions.add(opts)
   currentSuite.t.test(name || 'unnamed suite', opts, t => {
     currentSuite = t
     fn.call(t)
@@ -234,10 +239,8 @@ export function after(
 }
 
 /**
- * Run a function before each test within the suite, and before
- * all child suites and tests.
- *
- * Equivalent to t.beforeEach()
+ * Run a function before each test within the suite and its child
+ * suites, but not before the describe() blocks themselves.
  *
  * Alias: setup()
  */
@@ -257,14 +260,12 @@ export function beforeEach(
     throw er
   }
   /* c8 ignore stop */
-  suite.beforeEach(fn)
+  suite.beforeEach(t => (suiteOptions.has(t.options) ? undefined : fn()))
 }
 
 /**
- * Run a function after each test within the suite, and after
- * all child suites and tests.
- *
- * Equivalent to t.afterEach()
+ * Run a function after each test within the suite and its child
+ * suites, but not after the describe() blocks themselves.
  *
  * Alias: teardown()
  */
@@ -284,7 +285,7 @@ export function afterEach(
     throw er
   }
   /* c8 ignore stop */
-  suite.afterEach(fn)
+  suite.afterEach(t => (suiteOptions.has(t.options) ? undefined : fn()))
 }
 
 /**
